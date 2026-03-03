@@ -17,7 +17,21 @@ fetch('https://pokeapi.co/api/v2/pokemon/pikachu')
 ```
 
 **Your Answer:**
+The first `.then()` does not return the `response.json()` promise. Because nothing is returned, the next `.then()` receives undefined.
 
+fixed code:
+
+```js
+fetch('https://pokeapi.co/api/v2/pokemon/pikachu')
+  .then((response) => {
+    if (!response.ok) throw Error(`Fetch failed.`);
+    return response.json();
+  })
+  .then((data) => {
+    console.log(data);
+  })
+  .catch((error) => console.error(error.message));
+```
 
 ## Question 2: Development Servers and CORS
 
@@ -25,6 +39,10 @@ A student opens their `index.html` file directly in the browser (using the `file
 
 **Your Answer:**
 
+If you open your file with `file://`, the browser blocks some features for security.
+`<script type="module">` won’t load properly
+`fetch()` requests get blocked
+Nothing’s wrong with the code it’s the browser.
 
 ## Question 3: The `fetch` Response Object
 
@@ -36,8 +54,7 @@ const data = await response.json();
 ```
 
 **Your Answer:**
-
-
+When we use `fetch()`, we check response.ok because `fetch()` does not reject the promise for HTTP errors (like 404 or 500). It only rejects for network-level failures.
 
 ## Question 4: Async/Await Conversion
 
@@ -61,7 +78,25 @@ const getJoke = () => {
 
 **Your Answer:**
 
+```js
+const getJoke = async () => {
+  try {
+    const response = await fetch(
+      'https://v2.jokeapi.dev/joke/Programming?type=twopart',
+    );
 
+    if (!response.ok) {
+      throw new Error(`Fetch failed. ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return { data, error: null };
+  } catch (error) {
+    return { data: null, error };
+  }
+};
+```
 
 ## Question 5: `event.preventDefault()` and Form Handling
 
@@ -77,8 +112,17 @@ form.addEventListener('submit', (event) => {
 What is wrong? What happens when they click submit, and how do they fix it?
 
 **Your Answer:**
+What happens is The submit button is clicked then the browser reloads the page, then the DOM updates are immediately erased, finally nothing appears
 
+fixed code:
 
+```js
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const name = form.elements.name.value;
+  document.querySelector('#output').textContent = name;
+});
+```
 
 ## Question 6: Putting It All Together
 
@@ -96,4 +140,13 @@ The steps below describe how to build a form that fetches Pokemon data from `htt
 - J. Create the HTML form with a name input and output elements for displaying results
 
 **Your Answer:**
-
+J – Create the HTML form
+E – Add a 'submit' event listener
+B – Call `event.preventDefault()`
+G – Extract the Pokemon name
+H – Send a GET request with `fetch()`
+C – Check response.ok
+A – Parse the response with await `response.json()`
+D – Update the DOM
+I – Reset the form
+F – Handle errors in catch
